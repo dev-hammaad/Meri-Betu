@@ -1,0 +1,129 @@
+<!doctype html><html lang="ur-Latn"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Humara aangan</title>
+<meta name="claude:search" content="A 3D couple game in a small farm courtyard. Two players walk, hug, kiss and cuddle, send a sorry, and play together live when both are online.">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#2b1c3f;--fg:#fff4e2;--hot:#e8456b}
+html,body{height:100%;margin:0;overflow:hidden}body{background:var(--bg);color:var(--fg);font:15px/1.4 ui-rounded,system-ui,sans-serif;display:flex;flex-direction:column;-webkit-user-select:none;user-select:none}
+#s{padding:8px 12px;text-align:center;font-weight:700}
+#g{flex:1;min-height:0;position:relative;touch-action:none}canvas{display:block}
+nav{display:flex;gap:6px;padding:8px}nav button{flex:1;padding:12px 2px}
+button{font:inherit;font-weight:700;background:var(--hot);color:#fff;border:0;border-radius:16px;padding:12px 18px}
+.o{position:absolute;left:14px;right:14px;top:18%;background:#fff4e2;color:#2b1c3f;border-radius:20px;padding:18px;text-align:center;max-width:380px;margin:auto}
+.o button{display:block;width:100%;margin-top:10px}[hidden]{display:none!important}
+#chat{display:flex;gap:6px;padding:8px 8px 0}#in{flex:1;min-width:0;font:16px system-ui;border:0;border-radius:14px;padding:10px 12px}
+#log{max-height:66px;overflow:auto;padding:0 12px;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+#j{position:absolute;left:16px;bottom:16px;width:116px;height:116px;border-radius:50%;background:#0004;border:2px solid #fff8;touch-action:none}#j i{position:absolute;left:33px;top:33px;width:50px;height:50px;border-radius:50%;background:#fff4e2}
+</style></head><body>
+<div id="s">Mahzaib aur Churail Admi ka aangan</div>
+<div id="g"><div id="j"><i></i></div><div class="o" id="pick">Tum kaun ho?<button data-r="1">Mahzaib (mera Betu)</button><button data-r="0">Churail Admi</button></div>
+<div class="o" id="msg" hidden><div id="mt"></div><button id="ok">Theek hai</button></div></div>
+<div id="log" aria-live="polite"></div><div id="chat"><input id="in" maxlength="200" placeholder="Message likho" autocomplete="off"><button id="go">Bhejo</button></div>
+<nav><button data-a="hug">🤗 Hug</button><button data-a="kiss">😘 Kiss</button><button data-a="cuddle">🥰 Cuddle</button><button data-a="sorry" id="sry">🥺 Sorry</button></nav>
+<script>addEventListener("error",e=>{document.getElementById("s").textContent="Masla: "+(e.message||"3D file load nahi hui. Internet check karke dobara kholo")},true)</script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=i=>document.getElementById(i),NAMES=["Churail Admi","Betu"],g=$('g');
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));g.prepend(R.domElement);
+const S=new THREE.Scene();const sky=document.createElement('canvas');sky.width=2;sky.height=256;const k=sky.getContext('2d'),gr=k.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#4b4a8f');gr.addColorStop(.25,'#c9719a');gr.addColorStop(.5,'#ffc18a');k.fillStyle=gr;k.fillRect(0,0,2,256);S.background=new THREE.CanvasTexture(sky);S.fog=new THREE.Fog(0xf4a7a0,22,42);
+const C=new THREE.PerspectiveCamera(45,1,.1,100);
+S.add(new THREE.HemisphereLight(0xfff1dd,0x5b7a4a,.7));const L=new THREE.DirectionalLight(0xffd9a0,.6);L.position.set(6,9,5);L.castShadow=true;L.shadow.mapSize.set(2048,2048);Object.assign(L.shadow.camera,{left:-12,right:12,top:12,bottom:-12});L.shadow.bias=-.0005;S.add(L);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.75});
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+function mesh(geo,c,x,y,z,p){const m=new THREE.Mesh(geo,M(c));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;(p||S).add(m);return m}
+const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d),ball=r=>new THREE.SphereGeometry(r,16,12),cyl=(a,b,h,n)=>new THREE.CylinderGeometry(a,b,h,n||14);
+const ground=mesh(new THREE.CircleGeometry(14,40),0x85bd6a,0,0,0);ground.rotation.x=-Math.PI/2;
+mesh(box(3.6,2.2,2.4),0xfff0d6,0,1.1,-6);const roof=mesh(new THREE.ConeGeometry(3,1.5,4),0xc4553d,0,2.95,-6);roof.rotation.y=Math.PI/4;mesh(box(.8,1.3,.1),0x2a7f86,0,.65,-4.78);
+for(let i=0;i<14;i++){const a=i/14*6.283,x=Math.cos(a)*9,z=Math.sin(a)*9;mesh(cyl(.18,.25,1),0x7a4f30,x,.5,z);mesh(ball(.9),i%2?0x4f8f4a:0x6aa84f,x,1.6,z)}
+for(let i=0;i<60;i++){const a=i*2.4,r=3+i%7*.8;mesh(ball(.09),[0xffd23f,0xff6f91,0xffffff][i%3],Math.cos(a)*r,.1,Math.sin(a)*r)}
+mesh(box(2.2,.06,2.8),0xb8435f,3.5,.03,-.3);[-.35,.35].forEach(x=>mesh(box(.55,.14,.4),0xfff0d6,3.5+x,.13,-1.3));
+function person(shirt,girl){const p=new THREE.Group();p.rotation.order='YXZ';S.add(p);const skin=0xc98a66,hair=0x1d120d;
+ const limb=(x,y,c,r,len,end,ec)=>{const a=new THREE.Group();a.position.set(x,y,0);p.add(a);mesh(cyl(r,r*.75,len),c,0,-len/2,0,a);mesh(ball(r*end),ec,0,-len,0,a);return a};
+ p.legs=[-.13,.13].map(x=>limb(x,.75,girl?skin:0x26304a,.1,.68,1.1,0x2b1d17));
+ const torso=mesh(cyl(girl?.2:.28,girl?.17:.22,.55),shirt,0,1.02,0,p);torso.scale.z=.7;
+ if(girl)mesh(cyl(.18,.38,.55,24),shirt,0,.58,0,p);
+ [-1,1].forEach(x=>mesh(ball(.12),shirt,x*(girl?.2:.26),1.24,0,p));
+ mesh(cyl(.07,.08,.14),skin,0,1.36,0,p);
+ const head=mesh(ball(.25),skin,0,1.6,0,p);head.scale.set(.95,1.08,.95);
+ const h=mesh(ball(.27),hair,0,1.67,-.05,p);h.scale.set(1,.95,1);
+ if(girl){const l=mesh(cyl(.2,.3,.6),hair,0,1.4,-.16,p);l.scale.z=.5}
+ p.eyes=[-.085,.085].map(x=>mesh(ball(.028),0x140c08,x,1.62,.232,p));
+ mesh(ball(.028),skin,0,1.56,.245,p);
+ const lip=mesh(ball(.04),0xa84a52,0,1.49,.22,p);lip.scale.set(1.4,.5,.6);
+ p.arms=[-1,1].map(x=>limb(x*(girl?.25:.33),1.24,shirt,.075,.55,1.2,skin));return p}
+const P=[person(0x2a7f86,false),person(0xe8456b,true)];P[0].position.set(-.8,0,1);P[1].position.set(.8,0,1);
+let me=-1,room=null,partner=null,act=null,seenN=null,n=0,hearts=[],cam=new THREE.Vector3();
+function heart(pos){const s=new THREE.Shape();s.moveTo(0,-.2);s.bezierCurveTo(-.35,.05,-.18,.32,0,.13);s.bezierCurveTo(.18,.32,.35,.05,0,-.2);
+ const h=new THREE.Mesh(new THREE.ShapeGeometry(s),new THREE.MeshBasicMaterial({color:0xff2e63,side:2}));h.position.set(pos.x+Math.random()-.5,1.8,pos.z+Math.random()-.5);S.add(h);hearts.push(h)}
+function say(t,ok){$('mt').textContent=t;$('ok').textContent=ok||"Theek hai";$('msg').hidden=false}
+const TXT={hug:"ne tumhein hug kiya 🤗",kiss:"ne tumhein kiss kiya 😘",cuddle:"tumhare saath cuddle karna chahte hain 🥰"};
+function run(a,by){
+ if(a==="sorry"){if(by!==me)say("🌹 Sorry Betu. Galti meri thi, maaf kar do na?","Maaf kiya ❤️");else say("Tumhara sorry pahunch gaya 🥺");return}
+ if(a==="forgive"){if(by!==me)say("Maaf kar diya ❤️");run("hug",by);return}
+ act={a,by,t:0};$('s').textContent=(by===me?"Tum":NAMES[by])+(by===me?": "+a+" ❤️":" "+TXT[a])}
+function send(a){if(me<0||!a)return;run(a,me);if(room)room.presence({act:a,n:++n}).catch(()=>{})}
+document.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>send(b.dataset.a));
+$('ok').onclick=()=>{const f=$('ok').textContent.startsWith("Maaf");$('msg').hidden=true;if(f)send("forgive")};
+document.querySelectorAll('[data-r]').forEach(b=>b.onclick=async()=>{me=+b.dataset.r;$('pick').hidden=true;$('sry').hidden=me!==0;
+ $('s').textContent="Joystick ya WASD se chalo. H hug, K kiss, C cuddle";
+ room=window.Peer?link(me):null;
+ if(!room){$('s').textContent="Live connect nahi hua, abhi akele khelo";return}
+ push();room.onPeers(()=>{},()=>{room=null;partner=null});});
+let mn=0,seenM=null;
+function line(who,t){const d=document.createElement('div');d.textContent=who+": "+t;$('log').append(d);while($('log').children.length>40)$('log').firstChild.remove();$('log').scrollTop=1e6}
+function chat(){const t=$('in').value.trim();if(!t||me<0)return;if(!room||!partner){$('s').textContent=NAMES[1-me]+" online nahi, message nahi gaya";return}
+ $('in').value='';line("Tum",t);room.presence({msg:t,mn:++mn}).catch(()=>{})}
+$('go').onclick=chat;$('in').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)chat()};
+function link(r){const ID="aangan-0a8be86d0c9dbcf8-";let conn=null,theirs=null,at=0;const mine={};
+ const peer=new Peer(ID+r,window.PEER_OPTS||{});
+ const use=c=>{conn=c;c.on('data',d=>{if(c===conn&&d&&typeof d==='object'){theirs=d;at=Date.now()}});c.on('open',()=>{c.send(mine)});c.on('close',()=>{if(c===conn){conn=null;theirs=null}})};
+ peer.on('connection',use);
+ peer.on('error',e=>{if(e.type==='unavailable-id')$('s').textContent="Ye naam pehle se khula hai. Doosra tab band karke reload karo"});
+ peer.on('disconnected',()=>{if(!peer.destroyed)peer.reconnect()});
+ setInterval(()=>{if(r===0&&peer.open&&(!conn||Date.now()-at>6000)){const old=conn;conn=null;theirs=null;if(old)old.close();use(peer.connect(ID+1))}},3000);
+ return{presence(o){Object.assign(mine,o);if(conn&&conn.open)conn.send(mine);return Promise.resolve()},
+  peers:()=>theirs&&Date.now()-at<5000?[{sameTab:false,presence:theirs}]:[],onPeers(){}}}
+function push(){if(room&&me>=0){const p=P[me].position;room.presence({r:me,x:+p.x.toFixed(2),z:+p.z.toFixed(2)}).catch(()=>{})}}
+let jx=0,jy=0,near=0;const keys={},J=$('j'),K=J.firstChild;
+const stick=e=>{const r=J.getBoundingClientRect();let x=(e.clientX-r.left-r.width/2)/40,y=(e.clientY-r.top-r.height/2)/40,l=Math.hypot(x,y);if(l>1){x/=l;y/=l}jx=x;jy=y;K.style.transform=`translate(${x*36}px,${y*36}px)`;act=null};
+J.onpointerdown=e=>{J.setPointerCapture(e.pointerId);stick(e)};J.onpointermove=e=>{if(J.hasPointerCapture(e.pointerId))stick(e)};
+J.onpointerup=J.onpointercancel=J.onlostpointercapture=()=>{jx=jy=0;K.style.transform=''};
+addEventListener('keydown',e=>{if(e.target.id==='in')return;const c=e.key.toLowerCase();keys[c]=1;if(c.startsWith('arrow'))e.preventDefault();if(/^(w|a|s|d|arrow.*)$/.test(c))act=null;else if(!e.repeat)send({h:'hug',k:'kiss',c:'cuddle'}[c]||'')});
+addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=0});addEventListener('blur',()=>{for(const c in keys)keys[c]=0});
+function walk(p,to,dt){const d=new THREE.Vector3(to.x-p.position.x,0,to.z-p.position.z),l=d.length();if(l<.05)return false;
+ p.position.addScaledVector(d.normalize(),Math.min(l,dt*3));p.rotation.y=Math.atan2(d.x,d.z);return true}
+function readPeer(){if(!room||me<0)return;const q=room.peers().find(q=>!q.sameTab&&q.presence.r===1-me),was=partner;
+ partner=q?q.presence:null;
+ if(q&&!was){$('s').textContent=NAMES[1-me]+" online hai 💚";seenN=q.presence.n||0;seenM=q.presence.mn||0;push()}
+ if(!q&&was){$('s').textContent=NAMES[1-me]+" offline hai";seenN=null}
+ if(q&&q.presence.mn>seenM&&typeof q.presence.msg==='string'){seenM=q.presence.mn;line(NAMES[1-me],q.presence.msg.slice(0,200))}
+ if(q&&q.presence.n>seenN){seenN=q.presence.n;if(["hug","kiss","cuddle","sorry","forgive"].includes(q.presence.act))run(q.presence.act,1-me)}}
+let last=0,sent=0;
+function loop(ms){const dt=Math.min((ms-last)/1000,.05);last=ms;readPeer();
+ const i=me<0?0:me,a=P[i],b=P[1-i];
+ P.forEach(p=>{p.arms[0].rotation.set(0,0,-.12);p.arms[1].rotation.set(0,0,.12);p.legs.forEach(l=>l.rotation.x=0);p.eyes.forEach(e=>e.scale.y=1);p.position.y=0;p.rotation.order='YXZ';p.rotation.x=p.rotation.z=0});
+ let zoom=null;
+ const step=(p,to,d)=>{if(walk(p,to,d)){const w=Math.sin(ms/110)*.5;p.legs[0].rotation.x=w;p.legs[1].rotation.x=-w;p.arms[0].rotation.x=-w*.7;p.arms[1].rotation.x=w*.7;return true}return false};
+ if(act){act.t+=dt;const t=act.a,mid=t==="cuddle"?new THREE.Vector3(3.5,0,.6):act.mid||(act.mid=a.position.clone().add(b.position).multiplyScalar(.5));
+  const gap={hug:.23,kiss:.6,cuddle:.23}[t],off=k=>t==="hug"?(k?.16:-.16):t==="cuddle"?(k?.1:-.1):0;
+  let ready=0;P.forEach((p,k)=>{const x=mid.x+(k?gap:-gap),z=mid.z+off(k);step(p,{x,z},dt*1.3);if(Math.hypot(p.position.x-x,p.position.z-z)<.08)ready++});
+  if(ready===2){act.on=(act.on||0)+dt;const e=Math.min(act.on/1.2,1);zoom=mid;
+   P.forEach((p,k)=>{const side=k?1:-1;
+    if(t==="cuddle"){p.rotation.order='XYZ';p.rotation.set(-Math.PI/2*e,-side*Math.PI/2*e,0);p.position.y=.36*e;p.arms.forEach((m,j)=>{m.rotation.x=-1.15*e;m.rotation.z=(j?-1:1)*.55*e});p.eyes.forEach(v=>v.scale.y=1-.85*e)}
+    else{p.rotation.y=-side*Math.PI/2;
+     if(t==="hug"){p.rotation.x=.1*e;p.rotation.z=Math.sin(ms/500)*.05;p.arms.forEach((m,j)=>{m.rotation.x=-1.5*e;m.rotation.z=(j?-1:1)*.6*e})}
+     else{p.rotation.x=(k?.2:.24)*e;p.arms.forEach(m=>m.rotation.x=-.85*e);p.eyes.forEach(v=>v.scale.y=1-.85*e);if(k)p.legs[0].rotation.x=1.1*e}}});
+   if(e===1&&Math.random()<dt*(t==="kiss"?5:2))heart(mid)}
+  if(act.t>8)act=null}
+ else{let dx=jx+(keys.d||keys.arrowright?1:0)-(keys.a||keys.arrowleft?1:0),dz=jy+(keys.s||keys.arrowdown?1:0)-(keys.w||keys.arrowup?1:0);
+  if(me>=0&&Math.hypot(dx,dz)>.15){const to={x:a.position.x+dx,z:a.position.z+dz},l=Math.hypot(to.x,to.z);if(l>8){to.x*=8/l;to.z*=8/l}step(a,to,dt*Math.min(1,Math.hypot(dx,dz)))}
+  if(partner&&Number.isFinite(partner.x)&&Number.isFinite(partner.z))step(b,partner,dt*1.3);
+  else if(a.position.distanceTo(b.position)>1.4)step(b,a.position,dt*.8)}
+ if(ms-sent>150){sent=ms;push()}
+ hearts=hearts.filter(h=>{h.position.y+=dt;h.scale.multiplyScalar(1-dt*.4);if(h.position.y<3.6)return true;S.remove(h);h.geometry.dispose();h.material.dispose();return false});
+ cam.lerp(a.position,.06);near+=((zoom?1:0)-near)*.04;if(zoom)cam.lerp(zoom,.08);const lie=act&&act.a==="cuddle";C.position.set(cam.x,4.4+near*(lie?.6:-2.4),cam.z+7.5-near*(lie?4.8:4));C.lookAt(cam.x,.9+near*(lie?-.7:.4),cam.z-(lie?near*.8:0));
+ const w=g.clientWidth,h=g.clientHeight;if(R.domElement.width!==Math.floor(w*R.getPixelRatio())||R.domElement.height!==Math.floor(h*R.getPixelRatio())){R.setSize(w,h);C.aspect=w/h;C.updateProjectionMatrix()}
+ R.render(S,C);requestAnimationFrame(loop)}
+requestAnimationFrame(t=>{last=t;loop(t)});
+</script></body></html>
